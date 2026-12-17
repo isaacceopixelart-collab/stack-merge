@@ -91,10 +91,15 @@ const WIPES=2;let pending=null;
 function watch(kind){pending=kind;ads().showRewarded()}
 function wipeUI(){let left=WIPES-(G.wipes||0),ok=G.picking||(!G.over&&!G.daily&&left>0&&ads()&&ads().ready()&&G.b.some(c=>c.length));
  wipeBtn.style.visibility=ok?'visible':'hidden';
+ ok=G.picking||(!G.over&&!G.daily&&left>0&&!!ads());
+ wipeBtn.style.visibility=ok?'visible':'hidden';
+ wipeBtn.style.opacity=G.picking||(ads()&&ads().ready()&&G.b.some(c=>c.length))?1:.5;
  let h=G.picking?'👆 Tap column':'🧹 Wipe<b>AD '+left+'</b>';
  if(wipeBtn._h!=h){wipeBtn._h=h;wipeBtn.innerHTML=h}
  wipeBtn.classList.toggle('pick',!!G.picking)}
-wipeBtn.onclick=()=>{if(!busy&&!G.picking&&!G.over&&!G.daily&&(G.wipes||0)<WIPES)watch('wipe')};
+function toast(m){let d=document.createElement('div');d.textContent=m;d.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#000d;color:#fff;padding:10px 16px;border-radius:12px;font:600 14px system-ui;z-index:5;width:max-content;max-width:90%';document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
+wipeBtn.onclick=()=>{if(!G.picking){if(!G.b.some(c=>c.length))return toast('Drop some blocks first');if(!ads().ready())return toast('Ad is loading, try again in a moment')}
+ if(!busy&&!G.picking&&!G.over&&!G.daily&&(G.wipes||0)<WIPES)watch('wipe')};
 function wipe(x){if(!G.b[x].length)return;
  G.b[x].forEach((t,y)=>burst(x,y,t.v,1));mergeSound(128,3);shake=10;
  G.b[x]=[];G.picking=false;G.wipes=(G.wipes||0)+1;save();ui()}
@@ -127,7 +132,7 @@ function ui(){document.documentElement.style.setProperty('--bg',THEMES[S.theme].
  score.textContent=G.score;best.textContent='Best '+Math.max(S.best,G.score);mode.textContent=G.daily?'DAILY':'';
  chip(n0,G.q[0]);chip(n1,G.q[1])}
 const cv=c,ctx=cv.getContext('2d');let cell=60;
-function size(){let w=wrap.clientWidth,h=wrap.clientHeight;cell=Math.floor(Math.min(w/C,h/R));let p=devicePixelRatio||1;
+function size(){let hd=document.querySelector('header');hd.style.marginTop='0px';let w=wrap.clientWidth,h=wrap.clientHeight;cell=Math.floor(Math.min(w/C,h/R));hd.style.marginTop=Math.floor((h-cell*R)*.8)+'px';let p=devicePixelRatio||1;
  cv.style.width=cell*C+'px';cv.style.height=cell*R+'px';cv.width=cell*C*p;cv.height=cell*R*p;ctx.setTransform(p,0,0,p,0,0)}
 addEventListener('resize',size);
 cv.onpointerdown=e=>{let r=cv.getBoundingClientRect();drop(Math.max(0,Math.min(C-1,Math.floor((e.clientX-r.left)/cell))))};

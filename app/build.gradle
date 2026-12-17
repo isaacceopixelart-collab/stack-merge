@@ -17,10 +17,10 @@ android {
     }
     buildTypes {
         debug {
-            // Google's public test IDs
-            manifestPlaceholders = [admobAppId: 'ca-app-pub-3940256099942544~3347511713']
-            buildConfigField 'String', 'BANNER_ID', '"ca-app-pub-3940256099942544/6300978111"'
-            buildConfigField 'String', 'REWARDED_ID', '"ca-app-pub-3940256099942544/5224354917"'
+            // Real IDs: only test on a device registered as a test device in AdMob
+            manifestPlaceholders = [admobAppId: 'ca-app-pub-2012256390988329~3072301028']
+            buildConfigField 'String', 'BANNER_ID', '"ca-app-pub-2012256390988329/1394268176"'
+            buildConfigField 'String', 'REWARDED_ID', '"ca-app-pub-2012256390988329/6447430094"'
         }
         release {
             if (ks.exists() && pw) signingConfig signingConfigs.upload

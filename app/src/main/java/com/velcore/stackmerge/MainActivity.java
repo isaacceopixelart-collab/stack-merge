@@ -47,7 +47,7 @@ public class MainActivity extends Activity {
             });
         }
         topBox = new FrameLayout(this);
-        root.addView(topBox, new LinearLayout.LayoutParams(-1, -2));
+        root.addView(topBox, new LinearLayout.LayoutParams(-1, (int) (56 * getResources().getDisplayMetrics().density)));
         web = new WebView(this);
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
@@ -68,7 +68,7 @@ public class MainActivity extends Activity {
     private void startAds() {
         privacyRequired = consent.getPrivacyOptionsRequirementStatus()
             == ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED;
-        if (started || destroyed || !consent.canRequestAds()) return;
+        if (started || destroyed || !(BuildConfig.DEBUG || consent.canRequestAds())) return;
         started = true;
         MobileAds.initialize(this, status -> {});
         topBanner = makeBanner(topBox);
