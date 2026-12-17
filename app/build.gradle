@@ -1,0 +1,37 @@
+plugins { id 'com.android.application' }
+def ks = rootProject.file('upload-key.jks')
+def pw = System.getenv('KEYSTORE_PASSWORD')
+android {
+    namespace 'com.velcore.stackmerge'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'com.velcore.stackmerge'
+        minSdk 29
+        targetSdk 36
+        versionCode 1
+        versionName '1.0'
+    }
+    buildFeatures { buildConfig true }
+    signingConfigs {
+        if (ks.exists() && pw) upload { storeFile ks; storePassword pw; keyAlias 'upload'; keyPassword pw }
+    }
+    buildTypes {
+        debug {
+            // Google's public test IDs
+            manifestPlaceholders = [admobAppId: 'ca-app-pub-3940256099942544~3347511713']
+            buildConfigField 'String', 'BANNER_ID', '"ca-app-pub-3940256099942544/6300978111"'
+            buildConfigField 'String', 'REWARDED_ID', '"ca-app-pub-3940256099942544/5224354917"'
+        }
+        release {
+            if (ks.exists() && pw) signingConfig signingConfigs.upload
+            manifestPlaceholders = [admobAppId: 'ca-app-pub-2012256390988329~3072301028']
+            buildConfigField 'String', 'BANNER_ID', '"ca-app-pub-2012256390988329/1394268176"'
+            buildConfigField 'String', 'REWARDED_ID', '"ca-app-pub-2012256390988329/6447430094"'
+        }
+    }
+}
+
+dependencies {
+    implementation 'com.google.android.gms:play-services-ads:24.6.0'
+    implementation 'com.google.android.ump:user-messaging-platform:3.2.0'
+}
